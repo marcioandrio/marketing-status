@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WhatsApp Status — MA Advocacia · 2026.06.19</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0d1520;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ─────────────────────────────────── */
+    .header {
+      background: linear-gradient(135deg, #1B2A4A 0%, #0d1b35 100%);
+      padding: 22px 20px 18px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .header-logo {
+      height: 36px; width: auto;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+    }
+    .header h1 { font-size: 17px; font-weight: 700; color: #fff; letter-spacing: -0.2px; margin-bottom: 3px; }
+    .header .sub { font-size: 11px; color: rgba(255,255,255,0.38); }
+
+    /* ── MAIN ────────────────────────────────────── */
+    .main { max-width: 520px; margin: 0 auto; padding: 22px 16px 50px; }
+
+    /* ── CARDS ────────────────────────────────────── */
+    .card {
+      background: #fff; border-radius: 14px;
+      box-shadow: 0 2px 18px rgba(0,0,0,0.18);
+      overflow: hidden; margin-bottom: 14px;
+    }
+    .card.hidden { display: none; }
+    .card-head {
+      padding: 13px 18px 11px;
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid #f0f2f5;
+    }
+    .step-dot {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: #1B2A4A; color: #fff;
+      font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-title { font-size: 12px; font-weight: 700; color: #1B2A4A; text-transform: uppercase; letter-spacing: 1px; }
+    .card-body { padding: 16px 18px; }
+
+    /* ── SCENARIOS ───────────────────────────────── */
+    .scenarios { display: flex; flex-direction: column; gap: 9px; }
+    .sc {
+      display: flex; align-items: center; gap: 13px;
+      padding: 12px 15px; border: 2px solid #eaecf0; border-radius: 11px;
+      background: #fafbfc; cursor: pointer; transition: all .15s;
+      width: 100%; text-align: left;
+    }
+    .sc:hover { border-color: #b8c6df; background: #f3f7fd; }
+    .sc.active { border-color: #1B2A4A; background: #1B2A4A; }
+    .sc-icon { font-size: 26px; line-height: 1; flex-shrink: 0; }
+    .sc-label { font-size: 14px; font-weight: 600; color: #222; line-height: 1.3; }
+    .sc-desc  { font-size: 11px; color: #999; margin-top: 2px; line-height: 1.3; }
+    .sc.active .sc-label { color: #fff; }
+    .sc.active .sc-desc  { color: rgba(255,255,255,0.55); }
+
+    .custom-box {
+      display: none; margin-top: 12px; padding: 12px 14px;
+      background: #f5f7fc; border: 1.5px solid #dce3f0; border-radius: 10px;
+    }
+    .custom-box textarea {
+      width: 100%; border: none; background: transparent;
+      font-size: 13px; font-family: inherit; resize: none;
+      min-height: 64px; outline: none; color: #333; line-height: 1.55;
+    }
+    .custom-gen-btn {
+      margin-top: 8px; padding: 8px 14px;
+      background: #1B2A4A; color: #fff;
+      border: none; border-radius: 8px; font-size: 12px; font-weight: 600;
+      cursor: pointer;
+    }
+    .custom-gen-btn:hover { background: #253d6e; }
+
+    /* ── TEXT STEP ───────────────────────────────── */
+    .gen-ta {
+      width: 100%; min-height: 155px; padding: 12px 14px;
+      border: 2px solid #e5eaf3; border-radius: 10px;
+      font-size: 13.5px; font-family: inherit; line-height: 1.62;
+      color: #222; resize: vertical; outline: none; transition: border-color .15s;
+    }
+    .gen-ta:focus { border-color: #1B2A4A; }
+    .regen {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 10px; padding: 8px 14px;
+      background: #f0f4fb; border: 1.5px solid #c5d0e0;
+      color: #1B2A4A; border-radius: 8px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all .15s;
+    }
+    .regen:hover { background: #1B2A4A; color: #fff; border-color: #1B2A4A; }
+
+    /* ── PHOTO STEP ──────────────────────────────── */
+    input[type="file"] { display: none; }
+    .photo-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 15px 12px;
+      background: #f4f7fc; border: 2px dashed #c0cce0; border-radius: 11px;
+      font-size: 14px; font-weight: 600; color: #1B2A4A;
+      cursor: pointer; transition: all .15s;
+    }
+    .photo-btn:hover { background: #e8f0fe; border-color: #1B2A4A; }
+
+    .preview-wrap {
+      margin-top: 14px; border-radius: 12px; overflow: hidden;
+      background: #111; aspect-ratio: 9/16;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .preview-placeholder {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; color: rgba(255,255,255,0.22); font-size: 12px; text-align: center;
+      padding: 20px; position: absolute; inset: 0;
+    }
+    .preview-placeholder .big { font-size: 44px; opacity: .35; }
+    #cvs { width: 100%; height: 100%; object-fit: contain; display: none; }
+
+    /* ── SAVE STEP ───────────────────────────────── */
+    .save-row { display: flex; gap: 10px; }
+    .btn-save {
+      flex: 2; padding: 14px 16px;
+      background: #1B2A4A; color: #fff;
+      border: none; border-radius: 11px;
+      font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: all .15s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-save:hover { background: #253d6e; }
+    .btn-save:active { transform: scale(.98); }
+    .btn-copy {
+      flex: 1; padding: 14px 12px;
+      background: #fff; color: #1B2A4A;
+      border: 2px solid #1B2A4A; border-radius: 11px;
+      font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: all .15s;
+    }
+    .btn-copy:hover { background: #f0f4fb; }
+    .btn-copy.ok { background: #2a7a30; color: #fff; border-color: #2a7a30; }
+
+    footer { text-align: center; margin-top: 32px; font-size: 11px; color: rgba(255,255,255,0.18); }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <img class="header-logo"
+    src="file:///Users/marcio.andrio/pCloud/Projetos/Sexta%20Feira/Projects/Marketing/00.%20Dump/logo/ma%20branco.png"
+    alt="MA" onerror="this.style.display='none'"/>
+  <h1>WhatsApp Status</h1>
+  <p class="sub">MA Advocacia · 2026.06.19</p>
+</div>
+
+<div class="main">
+
+  <!-- ── STEP 1: Cenário ───────────────────────── -->
+  <div class="card" id="c1">
+    <div class="card-head">
+      <span class="step-dot">1</span>
+      <span class="card-title">Qual é a situação do cliente?</span>
+    </div>
+    <div class="card-body">
+      <div class="scenarios">
+
+        <button class="sc" onclick="pick('cartao', this)">
+          <span class="sc-icon">📬</span>
+          <div>
+            <div class="sc-label">Cartão de Residência Recebido</div>
+            <div class="sc-desc">Cliente recebeu o cartão em casa pelo correio</div>
+          </div>
+        </button>
+
+        <button class="sc" onclick="pick('aprovado', this)">
+          <span class="sc-icon">✅</span>
+          <div>
+            <div class="sc-label">Portal AIMA — Status Aprovado</div>
+            <div class="sc-desc">Status mudou para "Aprovado" no portal da AIMA</div>
+          </div>
+        </button>
+
+        <button class="sc" onclick="pick('levantado', this)">
+          <span class="sc-icon">🏆</span>
+          <div>
+            <div class="sc-label">Cartão Levantado na AIMA</div>
+            <div class="sc-desc">Cliente foi buscar o cartão presencialmente à AIMA</div>
+          </div>
+        </button>
+
+        <button class="sc" onclick="pick('outro', this)">
+          <span class="sc-icon">✏️</span>
+          <div>
+            <div class="sc-label">Outra situação</div>
+            <div class="sc-desc">Descreve o que aconteceu para personalizar o texto</div>
+          </div>
+        </button>
+
+      </div>
+
+      <div class="custom-box" id="customBox">
+        <textarea id="customDesc" placeholder="Ex: cliente obteve visto D7, aprovação de reagrupamento familiar, renovação de título, cartão de longa duração..." rows="3"></textarea>
+        <button class="custom-gen-btn" onclick="genCustom()">✨ Gerar texto personalizado</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 2: Texto ─────────────────────────── -->
+  <div class="card hidden" id="c2">
+    <div class="card-head">
+      <span class="step-dot">2</span>
+      <span class="card-title">Texto para o Status</span>
+    </div>
+    <div class="card-body">
+      <textarea class="gen-ta" id="genTa" oninput="if(bgReady)draw()"></textarea>
+      <button class="regen" onclick="regen()">🔄 Gerar texto diferente</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 3: Foto ──────────────────────────── -->
+  <div class="card hidden" id="c3">
+    <div class="card-head">
+      <span class="step-dot">3</span>
+      <span class="card-title">Foto de Fundo</span>
+    </div>
+    <div class="card-body">
+      <input type="file" id="fi" accept="image/*" onchange="loadBg(this)"/>
+      <button class="photo-btn" onclick="document.getElementById('fi').click()">
+        📸 &nbsp;Escolher foto (print do WhatsApp)
+      </button>
+      <div class="preview-wrap">
+        <div class="preview-placeholder" id="ph">
+          <span class="big">🖼️</span>
+          Carrega uma foto para ver o pré-visualização
+        </div>
+        <canvas id="cvs"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 4: Guardar ───────────────────────── -->
+  <div class="card hidden" id="c4">
+    <div class="card-head">
+      <span class="step-dot">4</span>
+      <span class="card-title">Guardar</span>
+    </div>
+    <div class="card-body">
+      <div class="save-row">
+        <button class="btn-save" onclick="saveImg()">💾 &nbsp;Guardar Imagem com Logo</button>
+        <button class="btn-copy" id="cpBtn" onclick="copyTxt()">📋 Copiar Texto</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Gerado por Claude · Marcio Andrio Advocacia · 2026.06.19</footer>
+
+<script>
+/* ─── BANCO DE TEXTOS ─────────────────────────────────────────────────────── */
+const T = {
+  cartao: [
+    "🎉 Mais um cliente com o Título de Residência em mãos!\n\nO sonho de viver e trabalhar legalmente em Portugal tornou-se realidade. Cada cartão entregue representa meses de dedicação, documentos e muita esperança.\n\nObrigado pela confiança no nosso trabalho! 🇵🇹✨\n\n#MAAdvocacia #TituloDeResidencia #PortugalImigração #BrasileirosEmPortugal",
+    "📬 Chegou o cartão!\n\nMais um processo concluído com sucesso. Ver o sorriso do cliente quando recebe o seu Título de Residência é o maior reconhecimento pelo trabalho que fazemos.\n\nParabéns por conquistar o teu lugar em Portugal! 💪🇵🇹\n\n#MAAdvocacia #Residência #ImigracaoPortugal #BrasileirosEmPortugal",
+    "✅ Processo concluído com sucesso!\n\nO Título de Residência chegou a casa — mais um sonho realizado. Portugal de braços abertos para quem faz as coisas pelo caminho certo.\n\nSe ainda não regularizaste a tua situação, fala connosco! 📩\n\n#MAAdvocacia #TituloResidencia #PortugalImigração #Regularização",
+    "🙌 Missão cumprida!\n\nMais um Título de Residência entregue. Cada documento representa uma história, um projecto de vida, uma família que pôde ficar unida.\n\nNo nosso escritório não tratamos de papéis — tratamos de pessoas e dos seus sonhos. 💛🇵🇹\n\n#MAAdvocacia #Residência #ImigracaoPortugal #DrMarcioAndrio",
+    "🏠 O cartão chegou!\n\nMorar, trabalhar e construir vida em Portugal com toda a tranquilidade e legalidade — isso é o que o Título de Residência garante.\n\nParabéns! Seja bem-vindo(a) oficialmente a Portugal 🇵🇹\n\n#MAAdvocacia #TituloDeResidencia #ImigracaoLegal #BrasileirosEmPortugal",
+    "💌 Boa notícia!\n\nO Título de Residência foi entregue em casa. Cada envelope com essa boa notícia representa um processo bem feito do início ao fim.\n\nEstamos aqui para continuar a acompanhar o teu percurso em Portugal! 🇵🇹💛\n\n#MAAdvocacia #Residência #BrasileirosEmPortugal #Imigração"
+  ],
+  aprovado: [
+    "✅ APROVADO no portal da AIMA!\n\nMais uma boa notícia! O processo foi analisado e aprovado — o cartão de residência está a caminho.\n\nParabéns ao nosso cliente! Portugal está à tua espera 🇵🇹🎉\n\n#MAAdvocacia #AIMA #Aprovado #ImigracaoPortugal #BrasileirosEmPortugal",
+    "🟢 Status: APROVADO!\n\nQuando o portal da AIMA mostra \"Aprovado\" é sempre motivo de celebração! Meses de processo, documentos e espera que valeram totalmente a pena.\n\nO Título de Residência está a caminho! 💪🇵🇹\n\n#MAAdvocacia #AIMA #Residência #ImigracaoLegal #Aprovado",
+    "🎯 Portal AIMA — Aprovado!\n\nA mensagem que todos esperam — o processo foi aprovado! O cartão de residência é agora só questão de tempo.\n\nParabéns ao nosso cliente por mais esta etapa conquistada! 🏆🇵🇹\n\n#MAAdvocacia #AIMA #PortugalImigração #BrasileirosEmPortugal #Sucesso",
+    "📲 A notícia chegou!\n\nStatus no portal da AIMA actualizado para APROVADO. É sempre uma enorme alegria partilhar estas boas notícias com os nossos clientes.\n\nRumamos com confiança para a próxima etapa! 🇵🇹✨\n\n#MAAdvocacia #AIMA #Aprovado #ImigracaoPortugal #DrMarcioAndrio",
+    "✨ Aprovação AIMA confirmada!\n\nMais um processo aprovado com sucesso. A dedicação e o trabalho rigoroso fazem sempre a diferença na hora certa.\n\nParabéns! O teu futuro em Portugal está garantido 🇵🇹💛\n\n#MAAdvocacia #AIMA #Residência #BrasileirosEmPortugal #Advogado",
+    "🚀 Aprovado!\n\nO portal da AIMA confirmou a aprovação — grande passo dado! O processo de imigração tem os seus desafios, mas com o acompanhamento certo chegamos sempre ao destino.\n\nParabéns e continuamos juntos neste caminho! 🇵🇹\n\n#MAAdvocacia #AIMA #Aprovado #ImigracaoLegal #BrasileirosEmPortugal"
+  ],
+  levantado: [
+    "🏆 Cartão levantado na AIMA!\n\nIr buscar pessoalmente o Título de Residência à AIMA é sempre o culminar de um longo processo — um momento verdadeiramente especial.\n\nParabéns! A partir de hoje, Portugal é oficialmente a tua casa 🇵🇹🎉\n\n#MAAdvocacia #AIMA #TituloDeResidencia #BrasileirosEmPortugal",
+    "📋 Documento em mãos!\n\nO nosso cliente foi hoje à AIMA levantar o Título de Residência. Um sorriso enorme, um processo terminado com sucesso.\n\nObrigado pela confiança em todo este percurso! 💛🇵🇹\n\n#MAAdvocacia #AIMA #Residência #ImigracaoPortugal #Sucesso",
+    "🎊 Missão cumprida na AIMA!\n\nLevantar o cartão de residência é um dos momentos mais emotivos do processo de imigração. Hoje celebramos com mais um cliente!\n\nBem-vindo(a) oficialmente a Portugal 🇵🇹✨\n\n#MAAdvocacia #AIMA #TituloResidencia #BrasileirosEmPortugal #ImigracaoLegal",
+    "🏛️ Hoje foi dia de AIMA!\n\nO processo chegou ao fim — cartão de residência levantado com sucesso. Do início ao fim, estivemos ao lado do nosso cliente.\n\nParabéns por esta conquista! 💪🇵🇹\n\n#MAAdvocacia #AIMA #Residência #PortugalImigração #DrMarcioAndrio",
+    "🥳 Cartão levantado!\n\nQue alegria acompanhar mais este momento! O Título de Residência em mãos representa segurança, futuro e a concretização de um sonho.\n\nFelicidades ao nosso cliente 🇵🇹💛\n\n#MAAdvocacia #AIMA #TituloDeResidencia #BrasileirosEmPortugal #Advogado",
+    "💼 Levantamento concluído!\n\nHoje mais um cliente saiu da AIMA com o seu Título de Residência. O documento que abre portas — ao emprego, à saúde, à vida plena em Portugal.\n\nParabéns! Que seja o início de muito mais! 🇵🇹\n\n#MAAdvocacia #AIMA #TituloResidencia #ImigracaoPortugal #BrasileirosEmPortugal"
+  ]
+};
+
+const LOGO = 'file:///Users/marcio.andrio/pCloud/Projetos/Sexta%20Feira/Projects/Marketing/00.%20Dump/logo/ma%20branco.png';
+
+let scenario = null, lastIdx = -1, bgImg = null, bgReady = false, logoImg = null;
+
+/* preload logo */
+logoImg = new Image();
+logoImg.onload = () => { if (bgReady) draw(); };
+logoImg.onerror = () => { logoImg = null; };
+logoImg.src = LOGO;
+
+/* ─── STEP 1 ──────────────────────────────────────────────────────────────── */
+function pick(sc, btn) {
+  document.querySelectorAll('.sc').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  scenario = sc;
+  document.getElementById('customBox').style.display = sc === 'outro' ? 'block' : 'none';
+  showCards();
+  if (sc !== 'outro') genText(sc);
+  else {
+    document.getElementById('genTa').value = '';
+    document.getElementById('genTa').placeholder = 'Descreve a situação acima e clica em "Gerar texto personalizado"...';
+  }
+}
+
+function showCards() {
+  ['c2','c3','c4'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+}
+
+/* ─── STEP 2 ──────────────────────────────────────────────────────────────── */
+function genText(sc) {
+  const arr = T[sc];
+  if (!arr) return;
+  let idx;
+  do { idx = Math.floor(Math.random() * arr.length); } while (arr.length > 1 && idx === lastIdx);
+  lastIdx = idx;
+  document.getElementById('genTa').value = arr[idx];
+  if (bgReady) draw();
+}
+
+function regen() {
+  if (!scenario || scenario === 'outro') return;
+  genText(scenario);
+}
+
+function genCustom() {
+  const desc = document.getElementById('customDesc').value.trim();
+  if (!desc) { alert('Descreve a situação primeiro.'); return; }
+  const tpls = [
+    "🎉 Grande notícia!\n\n" + desc + ".\n\nEstamos muito felizes por partilhar este momento. O caminho legal em Portugal vale sempre a pena! 🇵🇹✨\n\n#MAAdvocacia #ImigracaoPortugal #BrasileirosEmPortugal #DrMarcioAndrio",
+    "✅ Mais uma conquista!\n\n" + desc + ".\n\nCada processo bem conduzido é uma vida transformada. Obrigado pela confiança no nosso escritório! 💛🇵🇹\n\n#MAAdvocacia #PortugalImigração #BrasileirosEmPortugal #Advogado",
+    "🏆 Missão cumprida!\n\n" + desc + ".\n\nAcompanhamos cada passo do processo de imigração com dedicação e rigor. Parabéns ao nosso cliente! 🇵🇹\n\n#MAAdvocacia #ImigracaoLegal #BrasileirosEmPortugal #Residência"
+  ];
+  document.getElementById('genTa').value = tpls[Math.floor(Math.random() * tpls.length)];
+  showCards();
+  if (bgReady) draw();
+}
+
+/* ─── STEP 3 ──────────────────────────────────────────────────────────────── */
+function loadBg(input) {
+  if (!input.files || !input.files[0]) return;
+  const r = new FileReader();
+  r.onload = e => {
+    bgImg = new Image();
+    bgImg.onload = () => {
+      bgReady = true;
+      document.getElementById('ph').style.display = 'none';
+      document.getElementById('cvs').style.display = 'block';
+      draw();
+    };
+    bgImg.src = e.target.result;
+  };
+  r.readAsDataURL(input.files[0]);
+}
+
+/* ─── CANVAS ─────────────────────────────────────────────────────────────── */
+function draw() {
+  if (!bgReady || !bgImg) return;
+  const cvs = document.getElementById('cvs');
+  const W = 1080, H = 1920;
+  cvs.width = W; cvs.height = H;
+  const ctx = cvs.getContext('2d');
+
+  /* cover crop */
+  const bR = bgImg.naturalWidth / bgImg.naturalHeight;
+  const cR = W / H;
+  let sx, sy, sw, sh;
+  if (bR > cR) { sh = bgImg.naturalHeight; sw = sh * cR; sy = 0; sx = (bgImg.naturalWidth - sw) / 2; }
+  else          { sw = bgImg.naturalWidth;  sh = sw / cR; sx = 0; sy = (bgImg.naturalHeight - sh) / 2; }
+  ctx.drawImage(bgImg, sx, sy, sw, sh, 0, 0, W, H);
+
+  /* gradient overlay */
+  const g = ctx.createLinearGradient(0, H * 0.42, 0, H);
+  g.addColorStop(0,    'rgba(0,0,0,0)');
+  g.addColorStop(0.65, 'rgba(0,0,0,0.5)');
+  g.addColorStop(1,    'rgba(0,0,0,0.84)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  /* logo top-left */
+  if (logoImg && logoImg.complete && logoImg.naturalHeight) {
+    const lW = 210, lH = (logoImg.naturalHeight / logoImg.naturalWidth) * lW;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 18;
+    ctx.drawImage(logoImg, 50, 50, lW, lH);
+    ctx.restore();
+  }
+
+  /* text overlay */
+  const txt = document.getElementById('genTa') ? document.getElementById('genTa').value : '';
+  if (txt.trim()) drawText(ctx, txt, W, H);
+}
+
+function drawText(ctx, txt, W, H) {
+  const pad = 68, lh = 60, fs = 47;
+  const maxW = W - pad * 2;
+  ctx.font = '600 ' + fs + 'px -apple-system,\'Helvetica Neue\',Arial,sans-serif';
+  ctx.fillStyle = '#fff';
+  ctx.textBaseline = 'alphabetic';
+  ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 8;
+
+  const lines = wrap(ctx, txt, maxW);
+  let y = H - pad - 8;
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (lines[i] === '') { y -= lh * 0.42; continue; }
+    ctx.fillText(lines[i], pad, y);
+    y -= lh;
+  }
+  ctx.shadowBlur = 0;
+}
+
+function wrap(ctx, txt, max) {
+  const out = [];
+  for (const raw of txt.split('\n')) {
+    if (!raw.trim()) { out.push(''); continue; }
+    let line = '';
+    for (const w of raw.split(' ')) {
+      const t = line ? line + ' ' + w : w;
+      if (ctx.measureText(t).width > max) { if (line) out.push(line); line = w; }
+      else line = t;
+    }
+    if (line) out.push(line);
+  }
+  return out;
+}
+
+/* ─── STEP 4 ──────────────────────────────────────────────────────────────── */
+async function saveImg() {
+  if (!bgReady) { alert('Escolhe uma foto primeiro (passo 3).'); return; }
+  draw();
+  const cvs = document.getElementById('cvs');
+  const fname = '2026.06.19_whatsapp_status_' + (scenario || 'status') + '.png';
+
+  if (window.showSaveFilePicker) {
+    try {
+      const fh = await window.showSaveFilePicker({
+        suggestedName: fname,
+        types: [{ description: 'Imagem PNG', accept: { 'image/png': ['.png'] } }]
+      });
+      const blob = await new Promise(r => cvs.toBlob(r, 'image/png'));
+      const wr = await fh.createWritable();
+      await wr.write(blob); await wr.close();
+      alert('✅ Imagem guardada com sucesso!');
+      return;
+    } catch(e) { if (e.name === 'AbortError') return; }
+  }
+
+  /* fallback download */
+  cvs.toBlob(function(blob) {
+    const a = document.createElement('a');
+    a.download = fname;
+    a.href = URL.createObjectURL(blob);
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }, 'image/png');
+}
+
+function copyTxt() {
+  const t = document.getElementById('genTa').value;
+  if (!t) { alert('Gera o texto primeiro (passo 2).'); return; }
+  navigator.clipboard.writeText(t).then(() => {
+    const b = document.getElementById('cpBtn');
+    b.textContent = '✓ Copiado!';
+    b.classList.add('ok');
+    setTimeout(() => { b.textContent = '📋 Copiar Texto'; b.classList.remove('ok'); }, 2200);
+  });
+}
+</script>
+</body>
+</html>
